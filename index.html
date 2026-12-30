@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>תיק ההצמדה שלי · ווינגייט 2027</title>
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <div class="top"><div class="wrap">
@@ -16,14 +16,14 @@
 <nav class="tabs" id="tabs">
   <button data-tab="day" class="on">היום שלי</button>
   <button data-tab="obs">צפיות</button>
-  <button data-tab="units">יחידות הוראה</button>
+  <button data-tab="units">יחידת הוראה</button>
   <button data-tab="summary">סיכום והגשה</button>
   <button data-tab="pf">התיק שלי</button>
 </nav>
 <main class="wrap" id="main"></main>
 <div class="saved" id="saved">נשמר ✓</div>
 
-<script src="shared.js?v=2"></script>
+<script src="shared.js?v=3"></script>
 <script>
 const TOKEN = new URLSearchParams(location.search).get('k') || localStorage.getItem('hz_k') || '';
 if (TOKEN) localStorage.setItem('hz_k', TOKEN);
@@ -133,8 +133,8 @@ function lessonCard(l) {
       ${d.source === 'schedule' ? '' : `<div><label>מספר שיעור</label><input type="number" min="0" max="10" data-e="${E}" data-f="n" value="${esc(d.n)}"></div><div><label>שעה</label><input type="text" data-e="${E}" data-f="time" value="${esc(d.time || '')}"></div>`}
       <div><label>כיתה</label><input type="text" data-e="${E}" data-f="cls" value="${esc(d.cls)}"></div>
       <div><label>נושא השיעור</label><input type="text" data-e="${E}" data-f="topic" value="${esc(d.topic || '')}" placeholder="למשל: מסירת חזה בכדורסל"></div></div>
-    <div class="row"><div><label>יחידת הוראה</label><select data-e="${E}" data-f="unit"><option value="">לא שייך ליחידה</option>${units.map((u, i) => `<option value="${u.id}" ${d.unit === u.id ? 'selected' : ''}>יחידה ${i + 1}: ${esc(u.name)}</option>`).join('')}</select>
-      ${units.length ? '' : `<div class="hint">יחידות מגדירים בלשונית "יחידות הוראה"</div>`}</div>
+    <div class="row"><div><label>יחידת הוראה</label><select data-e="${E}" data-f="unit"><option value="">לא שייך ליחידה</option>${units.slice(0, 1).map(u => `<option value="${u.id}" ${d.unit === u.id ? 'selected' : ''}>יחידת ההוראה${filled(u.name) ? ': ' + esc(u.name) : ''}</option>`).join('')}</select>
+      ${units.length ? '' : `<div class="hint">את היחידה מגדירים בלשונית "יחידת הוראה"</div>`}</div>
       <div><label>מערך השיעור</label>${d.plan ? `<a href="${esc(d.plan.url)}" target="_blank">${esc(d.plan.name)}</a> · ` : ''}<input type="file" data-e="${E}" data-f="plan" onchange="upload(this)" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.pptx"></div></div>
     <label>מה קרה בפועל?</label><div class="chips">${STATUS.map(([v, t]) => `<label><input type="radio" name="st${l.key}" value="${v}" data-e="${E}" data-f="status" data-rr ${d.status === v ? 'checked' : ''}>${t}</label>`).join('')}</div>`;
   if (d.status === 'changed') h += `<label>מה התקיים בפועל (כיתה ונושא)</label><input type="text" data-e="${E}" data-f="actual" value="${esc(d.actual || '')}">`;
@@ -165,7 +165,7 @@ function dayCard(date) {
 }
 
 function viewObs() {
-  let h = `<div class="notice">צפייה בעמיתים ובמורים היא חלק מהתיק. כל צפייה מתועדת לפי אחד מדפי הצפייה של המכללה. כשצופים בעמית/ה, הדף מגיע גם לתיק שלו/ה, תחת "משובים שקיבלתי".</div>`;
+  let h = `<div class="notice">צפייה בעמיתים ובמורים היא חלק מהתיק. בכל צפייה ${G('בוחר', 'בוחרת')} <b>דף צפייה אחד</b> מדפי הצפייה של המכללה, לפי הנושא שבו ${G('אתה מתמקד', 'את מתמקדת')}, וממלאים רק אותו. כשצופים בעמית/ה, הדף מגיע גם לתיק שלו/ה, תחת "משובים שקיבלתי".</div>`;
   h += `<div class="noprint"><button class="btn" data-add-obs>+ צפייה חדשה</button></div>`;
   if (!O.obs.length) h += `<div class="card empty">עוד אין צפיות. כל צפייה שתתעד/י תופיע כאן.</div>`;
   O.obs.slice().reverse().forEach(x => h += obsEditCard(x));
@@ -174,15 +174,16 @@ function viewObs() {
 }
 
 function obsEditCard(x) {
-  const d = x.data, E = `obs|${x.key}`, s = sheetOf(d.sheet);
-  if (openObs !== x.key) return `<div class="card lesson-sum" data-toggle-obs="${x.key}"><div class="lhead"><b>${esc(s.title)}</b><span class="pill">${dayOf(d.date).name} ${dayOf(d.date).label}</span></div><div class="meta">${esc(d.observed || 'למילוי')} · ${esc(d.cls || '')} · ${esc(d.topic || '')} ▼</div></div>`;
-  let h = `<div class="card"><div class="lesson-sum lhead" data-toggle-obs="${x.key}"><b>צפייה · ${esc(s.title)}</b><span class="pill">▲</span></div>
+  const d = x.data, E = `obs|${x.key}`, s = sheetOf(d.sheet), chosen = !!OBS_SHEETS.find(sh => sh.id === d.sheet);
+  if (openObs !== x.key) return `<div class="card lesson-sum" data-toggle-obs="${x.key}"><div class="lhead"><b>${chosen ? esc(s.title) : 'צפייה: עוד לא נבחר דף'}</b><span class="pill">${dayOf(d.date).name} ${dayOf(d.date).label}</span></div><div class="meta">${esc(d.observed || 'למילוי')} · ${esc(d.cls || '')} · ${esc(d.topic || '')} ▼</div></div>`;
+  let h = `<div class="card"><div class="lesson-sum lhead" data-toggle-obs="${x.key}"><b>צפייה${chosen ? ' · ' + esc(s.title) : ''}</b><span class="pill">▲</span></div>
+    <label>דף הצפייה שאני ממלא/ת <span class="hint">(דף אחד, לפי הנושא שאני צופה בו)</span></label><select data-e="${E}" data-f="sheet" data-rr><option value="" ${chosen ? '' : 'selected'}>${G('בחר', 'בחרי')} דף צפייה...</option>${OBS_SHEETS.map(sh => `<option value="${sh.id}" ${chosen && s.id === sh.id ? 'selected' : ''}>${esc(sh.title)}</option>`).join('')}</select>
     <div class="row"><div><label>יום הצפייה</label><select data-e="${E}" data-f="date">${DAYS.map(dd => `<option value="${dd.date}" ${d.date === dd.date ? 'selected' : ''}>${dd.name} ${dd.label}</option>`).join('')}</select></div>
     <div><label>במי צפיתי?</label><select data-e="${E}" data-f="type" data-rr>${OBS_TYPES.map(([v, t]) => `<option value="${v}" ${d.type === v ? 'selected' : ''}>${t}</option>`).join('')}</select></div></div>`;
   if (d.type === 'peer') h += `<label>העמית/ה שלימד/ה</label><select data-e="${E}" data-f="peer_id" data-rr onchange="setPeerName(this,'${x.key}')"><option value="">${G('בחר', 'בחרי')}...</option>${B.peers.map(p => `<option value="${p.id}" ${String(d.peer_id) === String(p.id) ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select>`;
   else h += `<label>שם המלמד/ת</label><input type="text" data-e="${E}" data-f="observed" value="${esc(d.observed || '')}">`;
-  h += `<div class="row"><div><label>כיתה</label><input type="text" data-e="${E}" data-f="cls" value="${esc(d.cls || '')}"></div><div><label>נושא השיעור</label><input type="text" data-e="${E}" data-f="topic" value="${esc(d.topic || '')}"></div></div>
-    <label>דף הצפייה <span class="hint">(הנושא שאני צופה בו)</span></label><select data-e="${E}" data-f="sheet" data-rr>${OBS_SHEETS.map(sh => `<option value="${sh.id}" ${s.id === sh.id ? 'selected' : ''}>${esc(sh.title)}</option>`).join('')}</select>`;
+  h += `<div class="row"><div><label>כיתה</label><input type="text" data-e="${E}" data-f="cls" value="${esc(d.cls || '')}"></div><div><label>נושא השיעור</label><input type="text" data-e="${E}" data-f="topic" value="${esc(d.topic || '')}"></div></div>`;
+  if (!chosen) return h + `<div class="card empty" style="margin-top:12px">${G('בחר', 'בחרי')} למעלה את דף הצפייה, והשאלות שלו יופיעו כאן.</div><div style="margin-top:10px"><button class="btn link" data-del-obs="${x.key}">מחיקת הצפייה</button></div></div>`;
   if (s.note) h += `<div class="hint" style="margin-top:6px">${esc(s.note)}</div>`;
   if (s.statements) s.statements.forEach((t, i) => h += `<div class="card" style="margin:10px 0;padding:10px 12px"><b>${i + 1}. ${esc(t)}</b><label>${G('הבע', 'הביעי')} את דעתך</label><textarea rows="2" data-e="${E}" data-f="st.${i}.op">${esc(((d.st || [])[i] || {}).op || '')}</textarea><label>דוגמה מהשיעור</label><textarea rows="2" data-e="${E}" data-f="st.${i}.ex">${esc(((d.st || [])[i] || {}).ex || '')}</textarea></div>`);
   if (s.open) s.open.forEach(([k, q]) => h += `<label>${esc(q)}</label><textarea data-e="${E}" data-f="open.${k}">${esc((d.open || {})[k] || '')}</textarea>`);
@@ -203,18 +204,18 @@ function setPeerName(sel, key) { const p = B.peers.find(p => String(p.id) === se
 
 function viewUnits() {
   const e = entry('units', 'all'); if (!e.data.list) e.data.list = [];
-  let h = `<div class="notice">ההנחיה: לפחות 3 יחידות הוראה שונות, כל אחת של 4 שיעורים לפחות. ${G('הגדר', 'הגדירי')} כאן את היחידות, ואז בכל שיעור ${G('בחר', 'בחרי')} לאיזו יחידה הוא שייך.</div>`;
-  e.data.list.forEach((u, i) => {
+  if (!e.data.list.length) e.data.list.push({ id: uid(), name: '', refl: {} });
+  let h = `<div class="notice">ההנחיה: יחידת הוראה אחת של 4 שיעורים לפחות. ${G('פרט', 'פרטי')} כאן את היחידה, ואז בכל שיעור ששייך אליה ${G('סמן', 'סמני')} "יחידת ההוראה".</div>`;
+  e.data.list.slice(0, 1).forEach((u, i) => {
     const n = O.lessons.filter(l => l.data.unit === u.id).length;
-    h += `<div class="card"><h3>יחידה ${i + 1} <span class="pill ${n >= 4 ? 'ok' : ''}">${n} שיעורים</span></h3>
+    h += `<div class="card"><h3>יחידת ההוראה <span class="pill ${n >= 4 ? 'ok' : ''}">${n} שיעורים</span></h3>
       <div class="row"><div><label>נושא היחידה</label><input type="text" data-e="units|all" data-f="list.${i}.name" value="${esc(u.name || '')}"></div><div><label>כיתה / שכבה</label><input type="text" data-e="units|all" data-f="list.${i}.cls" value="${esc(u.cls || '')}"></div></div>
       <label>מטרת היחידה</label><input type="text" data-e="units|all" data-f="list.${i}.goal" value="${esc(u.goal || '')}">
       <label>דף תכנון היחידה</label>${u.plan ? `<a href="${esc(u.plan.url)}" target="_blank">${esc(u.plan.name)}</a> · ` : ''}<input type="file" data-e="units|all" data-f="list.${i}.plan" onchange="upload(this)" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
       <h4 style="margin-top:14px">רפלקציה על היחידה</h4>
       ${UNIT_QS.map(([k, q]) => `<label>${esc(q)}</label><textarea data-e="units|all" data-f="list.${i}.refl.${k}">${esc((u.refl || {})[k] || '')}</textarea>`).join('')}
-      <div style="margin-top:8px"><button class="btn link" data-del-unit="${i}">מחיקת היחידה</button></div></div>`;
+    </div>`;
   });
-  h += `<button class="btn noprint" data-add-unit>+ יחידת הוראה</button>`;
   return h;
 }
 
@@ -233,7 +234,7 @@ function viewSummary() {
     [missLessons.length === 0, missLessons.length ? `${missLessons.length} שיעורים עוד בלי רפלקציה (${missLessons.slice(0, 4).map(l => dayOf(l.data.date).short + ' ' + l.data.n).join(', ')}${missLessons.length > 4 ? '...' : ''})` : 'רפלקציה על כל השיעורים'],
     [missDays.length === 0, missDays.length ? `סיכום יום חסר ל: ${missDays.map(dd => dd.name).join(', ')}` : 'סיכום יומי לכל ימי ההוראה'],
     [O.obs.length >= 3, `${O.obs.length} צפיות מתועדות`],
-    [O.units.length >= 3, `${O.units.length} יחידות הוראה (ההנחיה: 3 לפחות)`],
+    [O.units.some(u => filled(u.name)), 'פירוט יחידת ההוראה'],
     [filled(d.obs_learn), 'מה למדתי מהצפיות'],
     [qs.every((q, i) => filled(d.answers[i])), 'סיכום ההצמדה'],
   ];
@@ -265,7 +266,7 @@ document.addEventListener('click', async ev => {
   }
   if (t.hasAttribute('data-add-q')) { const e = entry('day', curDay); e.data.answers.push({ q: '', a: '' }); render(); }
   if (t.hasAttribute('data-add-obs')) {
-    const k = uid(); entry('obs', k).data = { date: curDay || DAYS[0].date, type: 'peer', sheet: 'general' };
+    const k = uid(); entry('obs', k).data = { date: curDay || DAYS[0].date, type: 'peer', sheet: '' };
     save('obs', k, true); openObs = k; render();
   }
   if (t.dataset.delObs && confirm('למחוק את הצפייה?')) {
