@@ -175,7 +175,7 @@ function renderPortfolio(b, opts = {}) {
   </section>`;
 
   // תכנון מול ביצוע
-  h += `<section><h2>1. תכנון מול ביצוע</h2><div class="tblwrap"><table class="pvb"><thead><tr><th>שיעור</th>${DAYS.map(d => `<th>${d.short} ${d.label}</th>`).join('')}</tr></thead><tbody>`;
+  h += `<section><h2>1. תכנון מול ביצוע</h2><div class="hint swipe">אפשר לגלול את הטבלה הצידה ↔</div><div class="tblwrap"><table class="pvb"><thead><tr><th>שיעור</th>${DAYS.map(d => `<th>${d.short} ${d.label}</th>`).join('')}</tr></thead><tbody>`;
   const ns = [...new Set(o.lessons.map(l => l.data.n))].sort((a, b) => a - b);
   for (const n of ns) {
     h += `<tr><th>${n}</th>` + DAYS.map(d => {
@@ -250,9 +250,9 @@ function renderPortfolio(b, opts = {}) {
 function obsCard(d, observer) {
   const s = sheetOf(d.sheet);
   let h = `<div class="card obs"><div class="lhead"><b>${esc(s.title)}</b> · ${esc([observer ? 'צפה/תה: ' + observer : '', dayOf(d.date).name + ' ' + dayOf(d.date).label, observer ? '' : d.observed, d.cls, d.topic].filter(x => filled(x)).join(' · '))}</div>`;
-  if (s.statements) h += `<table class="stmt"><thead><tr><th>ההיגד</th><th>דעתי</th><th>דוגמה</th></tr></thead><tbody>${s.statements.map((t, i) => { const v = (d.st || [])[i] || {}; return `<tr><td>${esc(t)}</td><td>${nl(v.op)}</td><td>${nl(v.ex)}</td></tr>`; }).join('')}</tbody></table>`;
+  if (s.statements) h += `<table class="stmt"><thead><tr><th>ההיגד</th><th>דעתי</th><th>דוגמה</th></tr></thead><tbody>${s.statements.map((t, i) => { const v = (d.st || [])[i] || {}; return `<tr><td data-l="ההיגד">${esc(t)}</td><td data-l="דעתי">${nl(v.op)}</td><td data-l="דוגמה">${nl(v.ex)}</td></tr>`; }).join('')}</tbody></table>`;
   if (s.open) h += s.open.map(([k, q]) => filled((d.open || {})[k]) ? `<div class="qa"><div class="q">${esc(q)}</div><div class="a">${nl(d.open[k])}</div></div>` : '').join('');
-  if (s.quotes) h += `<table class="stmt"><thead><tr><th>המשוב</th><th>סיווג</th><th>ההתנהגות בעקבותיו</th></tr></thead><tbody>${(d.quotes || []).filter(q => q && filled(q.text)).map(q => `<tr><td>${esc(q.text)}</td><td>${QUOTE_DIMS.map(([k]) => esc(q[k] || '')).filter(Boolean).join(' · ')}</td><td>${esc(q.after || '')}</td></tr>`).join('')}</tbody></table>`;
+  if (s.quotes) h += `<table class="stmt"><thead><tr><th>המשוב</th><th>סיווג</th><th>ההתנהגות בעקבותיו</th></tr></thead><tbody>${(d.quotes || []).filter(q => q && filled(q.text)).map(q => `<tr><td data-l="המשוב">${esc(q.text)}</td><td data-l="סיווג">${QUOTE_DIMS.map(([k]) => esc(q[k] || '')).filter(Boolean).join(' · ')}</td><td data-l="ההתנהגות בעקבותיו">${esc(q.after || '')}</td></tr>`).join('')}</tbody></table>`;
   if (filled(d.summary)) h += `<div class="qa"><div class="q">סיכום הצפייה</div><div class="a">${nl(d.summary)}</div></div>`;
   if (filled(d.to_peer)) h += `<div class="qa"><div class="q">המשוב שנתתי למלמד/ת</div><div class="a">${nl(d.to_peer)}</div></div>`;
   h += `<div class="muted">שיחת משוב עם המלמד/ת: ${d.talk ? 'התקיימה' : 'לא צוין'}</div></div>`;
