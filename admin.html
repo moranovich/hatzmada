@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>מעקב הצמדה · מורן</title>
-<link rel="stylesheet" href="style.css?v=1">
+<link rel="stylesheet" href="style.css?v=2">
 <style>
 .wrap{max-width:1180px}
 .grid{border-collapse:collapse;width:100%;background:#fff;font-size:.92rem}
@@ -35,7 +35,7 @@
 </main>
 <div class="saved" id="saved"></div>
 <div id="modal"></div>
-<script src="shared.js?v=1"></script>
+<script src="shared.js?v=2"></script>
 <script>
 let PIN = sessionStorage.getItem('hz_pin') || '', D, tab = 'track';
 const $ = s => document.querySelector(s);
@@ -57,7 +57,7 @@ function stats(s) {
   return { o, taught: o.lessons.filter(isTaught).length, refl: o.lessons.filter(lessonReflected).length,
     hours: DAYS.reduce((a, d) => a + (+((o.days[d.date] || {}).data?.hours) || 0), 0),
     peerObs: D.entries.filter(e => e.kind === 'obs' && String(e.data.peer_id) === String(s.id)).length,
-    last: b.entries.reduce((m, e) => e.updated_at > m ? e.updated_at : m, '') };
+    last: b.entries.filter(e => e.kind !== 'lesson' || e.data.status || e.data.topic || e.data.source !== 'schedule').reduce((m, e) => e.updated_at > m ? e.updated_at : m, '') };
 }
 
 function render() {
@@ -83,7 +83,7 @@ function viewTrack() {
       return `<td><span class="c ${cls}" title="${r}/${ls.length} שיעורים · סיכום יום ${dd ? 'מולא' : 'חסר'}">${cls === 'ok' ? '✓' : r + '/' + ls.length}${dd ? ' ◆' : ''}</span></td>`;
     }).join('') +
       `<td>${t.taught}/14</td><td>${t.hours}</td><td>${o.obs.length}${t.peerObs ? ` <span class="muted" title="צפו בו/בה">(${t.peerObs})</span>` : ''}</td><td>${o.units.length}</td><td>${filled((o.summary.answers || []).find(x => filled(x))) ? '✓' : '-'}</td>
-      <td>${s.submitted_at ? `<span class="sub-ok">✓ ${fmtTime(s.submitted_at)}</span>` : '-'}</td><td class="muted">${fmtTime(t.last)}</td></tr>`;
+      <td>${s.submitted_at ? `<span class="sub-ok">✓ ${fmtTime(s.submitted_at)}</span>` : '-'}</td><td class="muted">${t.last ? fmtTime(t.last) : '-'}</td></tr>`;
   }
   return h + `</tbody></table></div><p class="hint">◆ = סיכום יום מולא. המספר בסוגריים בעמודת הצפיות = כמה עמיתים צפו בשיעורים של הסטודנט/ית.</p>`;
 }
