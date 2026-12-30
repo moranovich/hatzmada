@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>תיק ההצמדה שלי · ווינגייט 2027</title>
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <div class="top"><div class="wrap">
@@ -23,7 +23,7 @@
 <main class="wrap" id="main"></main>
 <div class="saved" id="saved">נשמר ✓</div>
 
-<script src="shared.js?v=3"></script>
+<script src="shared.js?v=4"></script>
 <script>
 const TOKEN = new URLSearchParams(location.search).get('k') || localStorage.getItem('hz_k') || '';
 if (TOKEN) localStorage.setItem('hz_k', TOKEN);
@@ -43,6 +43,39 @@ function setPath(obj, path, val) {
   const ps = path.split('.'); let o = obj;
   ps.slice(0, -1).forEach((p, i) => { if (o[p] == null) o[p] = /^\d+$/.test(ps[i + 1]) ? [] : {}; o = o[p]; });
   o[ps.at(-1)] = val;
+}
+// הגרלת שאלה לרפלקציה היומית
+let rollMsg = null, rolling = false;
+const ROLL_LINES = [
+  ['הקובייה דיברה! 🎲', 'הקובייה דיברה! 🎲'],
+  ['יצאה לך שאלה טובה. בהצלחה! ✨', 'יצאה לך שאלה טובה. בהצלחה! ✨'],
+  ['הגורל בחר. עכשיו תורך 😉', 'הגורל בחר. עכשיו תורך 😉'],
+  ['איזה מזל, דווקא השאלה הזו 🍀', 'איזה מזל, דווקא השאלה הזו 🍀'],
+  ['לא מתחברת? אפשר להגריל שוב, הקובייה לא נעלבת 🙂', 'לא מתחבר? אפשר להגריל שוב, הקובייה לא נעלבת 🙂'],
+  ['השאלה הזו חיכתה רק לך 💫', 'השאלה הזו חיכתה רק לך 💫'],
+];
+function rollQuestion(i, btn) {
+  if (rolling || locked()) return;
+  const e = entry('day', curDay), ans = e.data.answers || [];
+  const taken = ans.filter((a, j) => j !== i && a && a.q).map(a => a.q);
+  const cur = (ans[i] || {}).q;
+  let pool = DAY_QS.filter(q => !taken.includes(q) && q !== cur);
+  if (!pool.length) pool = DAY_QS.filter(q => !taken.includes(q));
+  const pick = pool[Math.floor(Math.random() * pool.length)];
+  const sel = document.querySelector(`select[data-qi="${i}"]`);
+  rolling = true; btn.classList.add('rolling');
+  let n = 0;
+  const tick = setInterval(() => {
+    if (sel) sel.selectedIndex = 1 + Math.floor(Math.random() * DAY_QS.length);
+    if (++n >= 14) {
+      clearInterval(tick); rolling = false;
+      if (!ans[i]) ans[i] = { q: '', a: '' };
+      ans[i].q = pick; e.data.answers = ans;
+      const line = ROLL_LINES[Math.floor(Math.random() * ROLL_LINES.length)];
+      rollMsg = { day: curDay, i, text: line[G(1, 0)] };
+      save('day', curDay, true); render();
+    }
+  }, 70);
 }
 function save(kind, key, now) {
   if (locked()) return;
@@ -158,7 +191,8 @@ function dayCard(date) {
     <label>מה עוד עשיתי היום מעבר להוראה?</label><div class="chips">${ACTIVITIES.map(a => `<label><input type="checkbox" value="${esc(a)}" data-multi="1" data-e="${E}" data-f="activities" ${(d.activities || []).includes(a) ? 'checked' : ''}>${esc(a)}</label>`).join('')}</div>
     <input type="text" data-e="${E}" data-f="activities_note" value="${esc(d.activities_note || '')}" placeholder="פירוט קצר (לא חובה)" style="margin-top:6px">
     <h4 style="margin-top:16px">רפלקציה יומית: ${G('ענה', 'עני')} על 2 שאלות לבחירתך</h4>
-    ${d.answers.map((a, i) => `<label>שאלה ${i + 1}</label><select data-e="${E}" data-f="answers.${i}.q">${qOpts(a.q)}</select><textarea data-e="${E}" data-f="answers.${i}.a" rows="4" style="margin-top:6px">${esc(a.a || '')}</textarea>`).join('')}
+    <div class="hint noprint">אפשר לבחור שאלה מהרשימה, או ללחוץ על הקובייה ולתת לגורל להחליט 🎲</div>
+    ${d.answers.map((a, i) => `<label>שאלה ${i + 1}</label><div class="qroll"><select data-e="${E}" data-f="answers.${i}.q" data-qi="${i}">${qOpts(a.q)}</select><button class="btn alt small noprint" data-roll="${i}" title="הגרלת שאלה"><span class="dice">🎲</span> ${filled(a.q) ? 'הגרלה חוזרת' : 'הגרילו לי שאלה'}</button></div>${rollMsg && rollMsg.day === curDay && rollMsg.i === i ? `<div class="rollmsg">${esc(rollMsg.text)}</div>` : ''}<textarea data-e="${E}" data-f="answers.${i}.a" rows="4" style="margin-top:6px">${esc(a.a || '')}</textarea>`).join('')}
     ${d.answers.length < 4 ? `<button class="btn alt small noprint" data-add-q style="margin-top:8px">+ שאלה נוספת</button>` : ''}
     <label>הנקודה שאני לוקח/ת איתי ליום ההוראה הבא</label><textarea data-e="${E}" data-f="tomorrow" rows="2">${esc(d.tomorrow || '')}</textarea>
   </div>`;
@@ -264,6 +298,7 @@ document.addEventListener('click', async ev => {
     await api({ token: TOKEN, action: 'delete', kind: 'lesson', key: t.dataset.delLesson });
     B.entries = B.entries.filter(e => !(e.kind === 'lesson' && e.key === t.dataset.delLesson)); render();
   }
+  if (t.dataset.roll != null) { rollQuestion(+t.dataset.roll, t); return; }
   if (t.hasAttribute('data-add-q')) { const e = entry('day', curDay); e.data.answers.push({ q: '', a: '' }); render(); }
   if (t.hasAttribute('data-add-obs')) {
     const k = uid(); entry('obs', k).data = { date: curDay || DAYS[0].date, type: 'peer', sheet: '' };
