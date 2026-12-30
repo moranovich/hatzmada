@@ -31,7 +31,7 @@ button{font:inherit;cursor:pointer}
 .lesson-sum .meta{color:var(--muted);font-size:.9rem}
 label{display:block;font-weight:600;margin:12px 0 4px;font-size:.95rem}
 .hint{color:var(--muted);font-size:.85rem;font-weight:400}
-input[type=text],input[type=number],select,textarea{width:100%;font:inherit;border:1px solid #cfd8dc;border-radius:10px;padding:9px 11px;background:#fff;color:var(--ink)}
+input[type=text],input[type=number],input[type=password],select,textarea{width:100%;font:inherit;border:1px solid #cfd8dc;border-radius:10px;padding:9px 11px;background:#fff;color:var(--ink)}
 textarea{min-height:84px;resize:vertical}
 input:focus,select:focus,textarea:focus{outline:2px solid #9fd4ce;border-color:var(--brand)}
 .row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 180px}
@@ -79,4 +79,5 @@ input:focus,select:focus,textarea:focus{outline:2px solid #9fd4ce;border-color:v
   .pf-cover{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .pvb thead th{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   textarea{border:0;padding:0}
+  .mcomment:has(textarea:placeholder-shown){display:none}
 }
