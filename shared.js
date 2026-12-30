@@ -168,7 +168,7 @@ function renderPortfolio(b, opts = {}) {
     <div class="pf-kicker">תיק הצמדה · שנה ג׳ · חינוך גופני · המכללה האקדמית בווינגייט</div>
     <h1>${esc(st.name)}</h1>
     <div class="pf-meta">${esc(st.school)} · מורה מאמן/ת: ${esc(st.mentor || '')} · שבוע ההצמדה 3.1-8.1.2027 · מנחה: מורן</div>
-    <div class="pf-stats"><span><b>${taught}</b> שיעורים שלימדתי</span><span><b>${o.obs.length}</b> צפיות</span><span><b>${o.units.length}</b> יחידות הוראה</span>
+    <div class="pf-stats"><span><b>${taught}</b> שיעורים שלימדתי</span><span><b>${o.obs.length}</b> צפיות</span>
     <span><b>${DAYS.reduce((s, d) => s + (+((o.days[d.date] || {}).data?.hours) || 0), 0)}</b> שעות בבית הספר</span></div>
     ${st.submitted_at ? `<div class="pf-sub">הוגש ב-${fmtTime(st.submitted_at)}</div>` : ''}
     ${commentBox('general')}
@@ -185,12 +185,13 @@ function renderPortfolio(b, opts = {}) {
   }
   h += `</tbody></table></div></section>`;
 
-  // יחידות הוראה
-  h += `<section><h2>2. יחידות הוראה</h2>`;
-  if (!o.units.length) h += `<p class="muted">עוד לא הוגדרו יחידות הוראה.</p>`;
-  o.units.forEach((u, i) => {
+  // יחידת הוראה
+  h += `<section><h2>2. יחידת ההוראה</h2>`;
+  const units1 = o.units.slice(0, 1).filter(u => filled(u.name) || filled(u.goal) || u.plan);
+  if (!units1.length) h += `<p class="muted">עוד לא פורטה יחידת ההוראה.</p>`;
+  units1.forEach((u, i) => {
     const ul = o.lessons.filter(l => l.data.unit === u.id);
-    h += `<div class="card"><h3>יחידה ${i + 1}: ${esc(u.name)}</h3><div class="meta">${esc(u.cls || '')}${u.goal ? ' · מטרה: ' + esc(u.goal) : ''}</div>
+    h += `<div class="card"><h3>${esc(u.name || 'יחידת ההוראה')}</h3><div class="meta">${esc(u.cls || '')}${u.goal ? ' · מטרה: ' + esc(u.goal) : ''}</div>
       ${ul.length ? `<ol class="unit-lessons">${ul.map(l => `<li>${dayOf(l.data.date).name} ${dayOf(l.data.date).label}, שיעור ${l.data.n}, ${esc(l.data.cls)}: ${esc(l.data.topic || '')} ${l.data.plan ? `<a href="${esc(l.data.plan.url)}" target="_blank">מערך השיעור</a>` : ''}</li>`).join('')}</ol>` : ''}
       ${u.plan ? `<p><a href="${esc(u.plan.url)}" target="_blank">דף תכנון היחידה: ${esc(u.plan.name)}</a></p>` : ''}
       ${UNIT_QS.map(([k, q]) => filled((u.refl || {})[k]) ? `<div class="qa"><div class="q">${esc(q)}</div><div class="a">${nl(u.refl[k])}</div></div>` : '').join('')}
