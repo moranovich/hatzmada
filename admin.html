@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>מעקב הצמדה · מורן</title>
+<link rel="stylesheet" href="style.css?v=1">
+<style>
+.wrap{max-width:1180px}
+.grid{border-collapse:collapse;width:100%;background:#fff;font-size:.92rem}
+.grid th,.grid td{border:1px solid var(--line);padding:6px 8px;text-align:center;white-space:nowrap}
+.grid th{background:#f1f5f5;position:sticky;top:0}
+.grid td.name{text-align:right;font-weight:700;cursor:pointer;color:var(--brand)}
+.grid tr.school td{background:var(--brand2);text-align:right;font-family:Rubik;color:var(--brand)}
+.c{display:inline-block;min-width:44px;border-radius:8px;padding:2px 6px;font-size:.85rem}
+.c.ok{background:#e3f5ec;color:var(--ok)}.c.part{background:#fdf3dc;color:#9a6c07}.c.none{background:#f3f5f6;color:#aab4bb}.c.off{color:#c5ccd1}
+.sub-ok{color:var(--ok);font-weight:700}
+.links td{text-align:right}
+.modal{position:fixed;inset:0;background:rgba(20,30,35,.45);z-index:30;overflow:auto;padding:20px 10px}
+.modal .box{background:var(--bg);max-width:900px;margin:0 auto;border-radius:16px;padding:10px 18px 30px}
+@media print{.modal{position:static;background:none;padding:0}.modal .box{max-width:none;padding:0}body>*:not(.modal){display:none!important}}
+</style>
+</head>
+<body>
+<div class="top"><div class="wrap"><h1>מעקב הצמדה · שבוע 3.1-8.1.2027</h1><div class="sub" id="sub">רפלקציות, סיכומי יום, צפיות ותיקים</div></div></div>
+<nav class="tabs" id="tabs" style="display:none">
+  <button data-tab="track" class="on">מעקב</button><button data-tab="links">קישורים לסטודנטים</button><button data-tab="settings">הגדרות</button>
+</nav>
+<main class="wrap" id="main">
+  <div class="card" style="max-width:360px;margin:40px auto;text-align:center">
+    <h3>כניסה למנחה</h3><input type="password" id="pin" placeholder="קוד" inputmode="numeric" style="text-align:center"><br><br>
+    <button class="btn" id="go">כניסה</button><div id="perr" class="muted"></div>
+  </div>
+</main>
+<div class="saved" id="saved"></div>
+<div id="modal"></div>
+<script src="shared.js?v=1"></script>
+<script>
+let PIN = sessionStorage.getItem('hz_pin') || '', D, tab = 'track';
+const $ = s => document.querySelector(s);
+function flash(t) { const s = $('#saved'); s.textContent = t; s.classList.add('show'); clearTimeout(s._t); s._t = setTimeout(() => s.classList.remove('show'), 1500); }
+const studentLink = tok => location.href.replace(/admin\.html.*$/, '') + '?k=' + tok;
+
+async function load() {
+  try { D = await api({ pin: PIN, action: 'overview' }); sessionStorage.setItem('hz_pin', PIN); }
+  catch (e) { sessionStorage.removeItem('hz_pin'); $('#perr') && ($('#perr').textContent = e.message); return; }
+  $('#tabs').style.display = ''; render();
+}
+$('#go').onclick = () => { PIN = $('#pin').value.trim(); load(); };
+$('#pin').onkeydown = e => { if (e.key === 'Enter') $('#go').click(); };
+if (PIN) load();
+
+function stats(s) {
+  const b = { entries: D.entries.filter(e => e.student_id === s.id), comments: [] };
+  const o = organize(b);
+  return { o, taught: o.lessons.filter(isTaught).length, refl: o.lessons.filter(lessonReflected).length,
+    hours: DAYS.reduce((a, d) => a + (+((o.days[d.date] || {}).data?.hours) || 0), 0),
+    peerObs: D.entries.filter(e => e.kind === 'obs' && String(e.data.peer_id) === String(s.id)).length,
+    last: b.entries.reduce((m, e) => e.updated_at > m ? e.updated_at : m, '') };
+}
+
+function render() {
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  $('#main').innerHTML = ({ track: viewTrack, links: viewLinks, settings: viewSettings })[tab]();
+}
+
+function viewTrack() {
+  const act = D.students.filter(s => s.active);
+  const sub = act.filter(s => s.submitted_at).length;
+  let h = `<div class="notice">לכל יום: <span class="c ok">✓</span> רפלקציה על כל השיעורים + סיכום יום · <span class="c part">2/3</span> מילוי חלקי (שיעורים עם רפלקציה מתוך שיעורי היום) · <span class="c none">0/2</span> עוד לא מולא. לחיצה על שם פותחת את התיק המלא. <b>${sub}/${act.length}</b> תיקים הוגשו.
+    <button class="btn small alt" onclick="load()" style="margin-inline-start:8px">רענון</button></div>
+  <div class="tblwrap"><table class="grid"><thead><tr><th>סטודנט/ית</th>${DAYS.map(d => `<th>${d.short} ${d.label}</th>`).join('')}<th>שעות הוראה</th><th>שעות בבי"ס</th><th>צפיות</th><th>יחידות</th><th>סיכום</th><th>הגשה</th><th>עדכון אחרון</th></tr></thead><tbody>`;
+  let school = '';
+  for (const s of act) {
+    if (s.school !== school) { school = s.school; h += `<tr class="school"><td colspan="${DAYS.length + 8}">${esc(school)}</td></tr>`; }
+    const t = stats(s), o = t.o;
+    h += `<tr><td class="name" data-open="${s.id}">${esc(s.name)}</td>` + DAYS.map(d => {
+      const ls = o.lessons.filter(l => l.data.date === d.date), day = o.days[d.date];
+      if (!ls.length && !day) return `<td><span class="c off">·</span></td>`;
+      const r = ls.filter(lessonReflected).length, dd = dayDone(day);
+      const cls = r === ls.length && dd ? 'ok' : (r || (day && dayHasContent(day))) ? 'part' : 'none';
+      return `<td><span class="c ${cls}" title="${r}/${ls.length} שיעורים · סיכום יום ${dd ? 'מולא' : 'חסר'}">${cls === 'ok' ? '✓' : r + '/' + ls.length}${dd ? ' ◆' : ''}</span></td>`;
+    }).join('') +
+      `<td>${t.taught}/14</td><td>${t.hours}</td><td>${o.obs.length}${t.peerObs ? ` <span class="muted" title="צפו בו/בה">(${t.peerObs})</span>` : ''}</td><td>${o.units.length}</td><td>${filled((o.summary.answers || []).find(x => filled(x))) ? '✓' : '-'}</td>
+      <td>${s.submitted_at ? `<span class="sub-ok">✓ ${fmtTime(s.submitted_at)}</span>` : '-'}</td><td class="muted">${fmtTime(t.last)}</td></tr>`;
+  }
+  return h + `</tbody></table></div><p class="hint">◆ = סיכום יום מולא. המספר בסוגריים בעמודת הצפיות = כמה עמיתים צפו בשיעורים של הסטודנט/ית.</p>`;
+}
+
+function viewLinks() {
+  const act = D.students;
+  let h = `<div class="notice">כל סטודנט/ית מקבל/ת קישור אישי. הכפתור "העתקת הודעה" מעתיק הודעה מוכנה לשליחה בוואטסאפ.</div>
+    <div class="tblwrap"><table class="grid links"><thead><tr><th>שם</th><th>בית ספר</th><th>מורה מאמן/ת</th><th>קישור</th><th></th><th></th></tr></thead><tbody>`;
+  for (const s of act) h += `<tr style="${s.active ? '' : 'opacity:.45'}"><td><b>${esc(s.name)}</b></td><td>${esc(s.school)}</td><td>${esc(s.mentor || '')}</td>
+    <td><a href="${studentLink(s.token)}" target="_blank">${esc(studentLink(s.token))}</a></td>
+    <td><button class="btn small" data-copy="${s.id}">העתקת הודעה</button></td>
+    <td><button class="btn small alt" data-edit="${s.id}">עריכה</button></td></tr>`;
+  h += `</tbody></table></div>
+    <div class="card"><h3>הוספת סטודנט/ית</h3><div class="row"><div><label>שם</label><input type="text" id="ns_name"></div><div><label>בית ספר</label><input type="text" id="ns_school" list="schools"></div>
+    <div><label>מגדר</label><select id="ns_g"><option value="f">סטודנטית</option><option value="m">סטודנט</option></select></div><div><label>מורה מאמן/ת</label><input type="text" id="ns_mentor"></div></div>
+    <datalist id="schools">${[...new Set(D.students.map(s => s.school))].map(s => `<option>${esc(s)}</option>`).join('')}</datalist><br><button class="btn" data-add-student>הוספה</button></div>`;
+  return h;
+}
+
+function viewSettings() {
+  const qs = (D.summary_qs && D.summary_qs.length) ? D.summary_qs : DEFAULT_SUMMARY_QS;
+  return `<div class="card"><h3>שאלות לסיכום ההצמדה</h3><div class="hint">שאלה בכל שורה. השינוי מופיע מיד אצל כל הסטודנטים.</div>
+    <textarea id="sq" rows="10">${esc(qs.join('\n'))}</textarea><br><br><button class="btn" data-save-qs>שמירת השאלות</button></div>
+    <div class="card"><h3>החלפת קוד הכניסה</h3><input type="text" id="np" inputmode="numeric" placeholder="קוד חדש (4 ספרות לפחות)"><br><br><button class="btn alt" data-save-pin>החלפה</button></div>`;
+}
+
+function waMsg(s) {
+  const f = s.gender !== 'm';
+  return `היי ${s.name}, זה הקישור האישי שלך לתיק ההצמדה המקוון 📒\n${studentLink(s.token)}\n\nבכל יום הוראה ממלאים שם רפלקציה קצרה על כל שיעור וסיכום יום, ומתעדים את הצפיות בעמיתים ובמורים. השיעורים מהמערכת כבר מחכים שם.\nבסוף השבוע ${f ? 'כותבת' : 'כותב'} את סיכום ההצמדה ${f ? 'ולוחצת' : 'ולוחץ'} "הגשת התיק", והתיק מגיע אליי.\nהקישור אישי, אז ${f ? 'שמרי' : 'שמור'} אותו לעצמך. בהצלחה ושבוע נפלא! מורן`;
+}
+
+async function openPf(id) {
+  const b = await api({ pin: PIN, action: 'portfolio', id });
+  $('#modal').innerHTML = `<div class="modal"><div class="box"><div class="noprint" style="display:flex;gap:8px;position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:2">
+    <button class="btn" onclick="window.print()">הדפסה / PDF</button><button class="btn alt" onclick="$('#modal').innerHTML=''">סגירה</button>
+    ${b.student.submitted_at ? `<button class="btn alt" data-unsubmit="${id}">פתיחה מחדש לעריכה</button>` : ''}
+    <span class="hint" style="align-self:center">הערות שתכתבי נשמרות אוטומטית ומופיעות לסטודנט/ית בתיק.</span></div>
+    <div id="portfolio">${renderPortfolio(b, { commentable: true })}</div></div></div>`;
+  $('#modal').querySelectorAll('textarea[data-ckey]').forEach(t => {
+    let tm; t.oninput = () => { clearTimeout(tm); tm = setTimeout(async () => { await api({ pin: PIN, action: 'comment', id, key: t.dataset.ckey, text: t.value }); flash('ההערה נשמרה ✓'); }, 800); };
+  });
+}
+
+document.addEventListener('click', async ev => {
+  const t = ev.target.closest('button,[data-open]'); if (!t) return;
+  if (t.dataset.tab) { tab = t.dataset.tab; render(); return; }
+  if (t.dataset.open) return openPf(+t.dataset.open);
+  if (t.dataset.copy) { const s = D.students.find(x => x.id == t.dataset.copy); await navigator.clipboard.writeText(waMsg(s)); flash('ההודעה הועתקה ✓'); }
+  if (t.dataset.edit) {
+    const s = D.students.find(x => x.id == t.dataset.edit);
+    const name = prompt('שם:', s.name); if (name == null) return;
+    const mentor = prompt('מורה מאמן/ת:', s.mentor || ''); if (mentor == null) return;
+    const active = confirm('הסטודנט/ית פעיל/ה במעקב? (אישור = כן, ביטול = להסתיר)');
+    await api({ pin: PIN, action: 'student', id: s.id, fields: { name, mentor, active } }); await load();
+  }
+  if (t.hasAttribute('data-add-student')) {
+    const f = { name: $('#ns_name').value.trim(), school: $('#ns_school').value.trim(), gender: $('#ns_g').value, mentor: $('#ns_mentor').value.trim() };
+    if (!f.name || !f.school) return alert('צריך שם ובית ספר');
+    await api({ pin: PIN, action: 'student', fields: f }); await load(); flash('נוסף/ה ✓');
+  }
+  if (t.dataset.unsubmit && confirm('לפתוח את התיק מחדש לעריכה?')) { await api({ pin: PIN, action: 'student', id: +t.dataset.unsubmit, fields: { unsubmit: true } }); $('#modal').innerHTML = ''; await load(); }
+  if (t.hasAttribute('data-save-qs')) { const qs = $('#sq').value.split('\n').map(x => x.trim()).filter(Boolean); await api({ pin: PIN, action: 'settings', summary_qs: qs }); D.summary_qs = qs; flash('נשמר ✓'); }
+  if (t.hasAttribute('data-save-pin')) { const np = $('#np').value.trim(); if (np.length < 4) return alert('לפחות 4 ספרות'); await api({ pin: PIN, action: 'settings', new_pin: np }); PIN = np; sessionStorage.setItem('hz_pin', np); flash('הקוד הוחלף ✓'); }
+});
+</script>
+</body>
+</html>
