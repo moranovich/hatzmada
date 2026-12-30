@@ -2,10 +2,14 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f6e6a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="תיק הצמדה">
 <meta name="robots" content="noindex, nofollow">
 <title>תיק ההצמדה שלי · ווינגייט 2027</title>
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 <div class="top"><div class="wrap">
@@ -14,16 +18,16 @@
   <div class="prog" id="prog"></div>
 </div></div>
 <nav class="tabs" id="tabs">
-  <button data-tab="day" class="on">היום שלי</button>
-  <button data-tab="obs">צפיות</button>
-  <button data-tab="units">יחידת הוראה</button>
-  <button data-tab="summary">סיכום והגשה</button>
-  <button data-tab="pf">התיק שלי</button>
+  <button data-tab="day" class="on"><span class="ic">📅</span><span class="full">היום שלי</span><span class="short">היום שלי</span></button>
+  <button data-tab="obs"><span class="ic">👀</span><span class="full">צפיות</span><span class="short">צפיות</span></button>
+  <button data-tab="units"><span class="ic">📚</span><span class="full">יחידת הוראה</span><span class="short">יחידה</span></button>
+  <button data-tab="summary"><span class="ic">✅</span><span class="full">סיכום והגשה</span><span class="short">סיכום</span></button>
+  <button data-tab="pf"><span class="ic">📒</span><span class="full">התיק שלי</span><span class="short">התיק</span></button>
 </nav>
 <main class="wrap" id="main"></main>
 <div class="saved" id="saved">נשמר ✓</div>
 
-<script src="shared.js?v=4"></script>
+<script src="shared.js?v=5"></script>
 <script>
 const TOKEN = new URLSearchParams(location.search).get('k') || localStorage.getItem('hz_k') || '';
 if (TOKEN) localStorage.setItem('hz_k', TOKEN);
@@ -77,6 +81,17 @@ function rollQuestion(i, btn) {
     }
   }, 70);
 }
+// במסך קטן: אחרי פתיחה או סגירה של כרטיס, הכרטיס חוזר לראש המסך
+function bringIntoView(sel) {
+  const el = document.querySelector(sel); if (!el) return;
+  const card = el.closest('.card') || el, r = card.getBoundingClientRect();
+  const top = (document.querySelector('.tabs').getBoundingClientRect().bottom > 0 && innerWidth > 700) ? 60 : 12;
+  if (r.top < 0 || r.top > innerHeight * 0.6) scrollTo({ top: scrollY + r.top - top, behavior: 'smooth' });
+}
+// תיבות טקסט שגדלות תוך כדי כתיבה
+function grow(el) { el.style.height = 'auto'; el.style.height = Math.max(el.scrollHeight + 2, 84) + 'px'; }
+document.addEventListener('input', ev => { if (ev.target.tagName === 'TEXTAREA') grow(ev.target); });
+new MutationObserver(() => document.querySelectorAll('main textarea').forEach(t => { if (t.value) grow(t); })).observe(document.getElementById('main'), { childList: true });
 function save(kind, key, now) {
   if (locked()) return;
   clearTimeout(timers[kind + key]);
@@ -145,7 +160,7 @@ function viewDay() {
     const ls = O.lessons.filter(l => l.data.date === d.date);
     const done = dayDone(O.days[d.date]) && ls.every(lessonReflected);
     const part = (O.days[d.date] && dayHasContent(O.days[d.date])) || ls.some(l => l.data.status);
-    return `<button data-day="${d.date}" class="${d.date === curDay ? 'on' : ''}">${d.name}<small>${d.label} · ${ls.length} שיעורים<span class="dot ${done ? 'ok' : part ? 'part' : ''}"></span></small></button>`;
+    return `<button data-day="${d.date}" class="${d.date === curDay ? 'on' : ''}">${d.name}<small>${d.label}<span class="cnt"> · ${ls.length} שיעורים</span><span class="dot ${done ? 'ok' : part ? 'part' : ''}"></span></small></button>`;
   }).join('')}</div>`;
   const ls = O.lessons.filter(l => l.data.date === curDay);
   if (!ls.length) h += `<div class="card empty">אין שיעורים משובצים ליום הזה. אם לימדת, ${G('הוסף', 'הוסיפי')} שיעור. אם זה היום החופשי שלך, אפשר לדלג עליו.</div>`;
@@ -163,7 +178,7 @@ function lessonCard(l) {
   if (!open) return h + '</div>';
   const units = O.units;
   h += `<div class="row">
-      ${d.source === 'schedule' ? '' : `<div><label>מספר שיעור</label><input type="number" min="0" max="10" data-e="${E}" data-f="n" value="${esc(d.n)}"></div><div><label>שעה</label><input type="text" data-e="${E}" data-f="time" value="${esc(d.time || '')}"></div>`}
+      ${d.source === 'schedule' ? '' : `<div><label>מספר שיעור</label><input type="number" min="0" max="10" data-e="${E}" data-f="n" inputmode="numeric" value="${esc(d.n)}"></div><div><label>שעה</label><input type="text" data-e="${E}" data-f="time" value="${esc(d.time || '')}"></div>`}
       <div><label>כיתה</label><input type="text" data-e="${E}" data-f="cls" value="${esc(d.cls)}"></div>
       <div><label>נושא השיעור</label><input type="text" data-e="${E}" data-f="topic" value="${esc(d.topic || '')}" placeholder="למשל: מסירת חזה בכדורסל"></div></div>
     <div class="row"><div><label>יחידת הוראה</label><select data-e="${E}" data-f="unit"><option value="">לא שייך ליחידה</option>${units.slice(0, 1).map(u => `<option value="${u.id}" ${d.unit === u.id ? 'selected' : ''}>יחידת ההוראה${filled(u.name) ? ': ' + esc(u.name) : ''}</option>`).join('')}</select>
@@ -176,7 +191,7 @@ function lessonCard(l) {
     h += `<label>איך הרגשתי בשיעור?</label><div class="feel">${[1, 2, 3, 4, 5].map(n => `<label><input type="radio" name="fe${l.key}" value="${n}" data-num="1" data-e="${E}" data-f="feel" ${d.feel === n ? 'checked' : ''}>${n}</label>`).join('')}</div>`;
     h += LESSON_QS.map(([k, q], i) => `<label>${esc(q)}${i === 3 ? ' <span class="hint">(אם היה)</span>' : ''}</label><textarea data-e="${E}" data-f="refl.${k}">${esc(r[k] || '')}</textarea>`).join('');
   }
-  if (d.source !== 'schedule') h += `<div style="margin-top:10px"><button class="btn link" data-del-lesson="${l.key}">מחיקת השיעור</button></div>`;
+  h += `<div class="cardfoot noprint"><button class="btn alt small" data-toggle="${l.key}">סיום וסגירה ▲</button><span class="hint">הכול נשמר אוטומטית</span>${d.source !== 'schedule' ? `<button class="btn link" data-del-lesson="${l.key}">מחיקת השיעור</button>` : ''}</div>`;
   return h + `</div>`;
 }
 
@@ -186,7 +201,7 @@ function dayCard(date) {
   const qOpts = sel => `<option value="">${G('בחר', 'בחרי')} שאלה...</option>` + DAY_QS.map(q => `<option ${q === sel ? 'selected' : ''}>${esc(q)}</option>`).join('');
   return `<div class="card daysum"><h3>סיכום היום · ${dayOf(date).name} ${dayOf(date).label}</h3>
     <div class="hint">טבלת התכנון מול הביצוע נבנית אוטומטית מהשיעורים שלמעלה.</div>
-    <div class="row"><div><label>כמה שעות הייתי היום בבית הספר?</label><input type="number" min="0" max="12" step="0.5" data-e="${E}" data-f="hours" value="${esc(d.hours || '')}"></div>
+    <div class="row"><div><label>כמה שעות הייתי היום בבית הספר?</label><input type="number" min="0" max="12" step="0.5" data-e="${E}" data-f="hours" inputmode="decimal" value="${esc(d.hours || '')}"></div>
     <div><label>כותרת ליום <span class="hint">(אם הייתי נותן/ת ליום הזה שם)</span></label><input type="text" data-e="${E}" data-f="title" value="${esc(d.title || '')}"></div></div>
     <label>מה עוד עשיתי היום מעבר להוראה?</label><div class="chips">${ACTIVITIES.map(a => `<label><input type="checkbox" value="${esc(a)}" data-multi="1" data-e="${E}" data-f="activities" ${(d.activities || []).includes(a) ? 'checked' : ''}>${esc(a)}</label>`).join('')}</div>
     <input type="text" data-e="${E}" data-f="activities_note" value="${esc(d.activities_note || '')}" placeholder="פירוט קצר (לא חובה)" style="margin-top:6px">
@@ -231,7 +246,7 @@ function obsEditCard(x) {
   h += `<label>סיכום הצפייה</label><textarea data-e="${E}" data-f="summary">${esc(d.summary || '')}</textarea>`;
   if (d.type === 'peer') h += `<label>המשוב שנתתי לעמית/ה <span class="hint">(יופיע בתיק שלו/ה)</span></label><textarea data-e="${E}" data-f="to_peer">${esc(d.to_peer || '')}</textarea>`;
   h += `<div class="chips" style="margin-top:12px"><label><input type="checkbox" data-e="${E}" data-f="talk" ${d.talk ? 'checked' : ''}>קיימתי שיחת משוב עם המלמד/ת</label></div>
-    <div style="margin-top:10px"><button class="btn link" data-del-obs="${x.key}">מחיקת הצפייה</button></div></div>`;
+    <div class="cardfoot noprint"><button class="btn alt small" data-toggle-obs="${x.key}">סיום וסגירה ▲</button><span class="hint">הכול נשמר אוטומטית</span><button class="btn link" data-del-obs="${x.key}">מחיקת הצפייה</button></div></div>`;
   return h;
 }
 function setPeerName(sel, key) { const p = B.peers.find(p => String(p.id) === sel.value); entry('obs', key).data.observed = p ? p.name : ''; save('obs', key, true); }
@@ -286,8 +301,8 @@ document.addEventListener('click', async ev => {
   const t = ev.target.closest('button,[data-toggle],[data-toggle-obs]'); if (!t) return;
   if (t.dataset.tab) { tab = t.dataset.tab; render(); scrollTo(0, 0); return; }
   if (t.dataset.day) { curDay = t.dataset.day; openLesson = null; render(); return; }
-  if (t.dataset.toggle) { openLesson = openLesson === t.dataset.toggle ? null : t.dataset.toggle; render(); return; }
-  if (t.dataset.toggleObs) { openObs = openObs === t.dataset.toggleObs ? null : t.dataset.toggleObs; render(); return; }
+  if (t.dataset.toggle) { const k = t.dataset.toggle; openLesson = openLesson === k ? null : k; render(); bringIntoView(`[data-toggle="${k}"]`); return; }
+  if (t.dataset.toggleObs) { const k = t.dataset.toggleObs; openObs = openObs === k ? null : k; render(); bringIntoView(`[data-toggle-obs="${k}"]`); return; }
   if (locked()) return;
   if (t.hasAttribute('data-add-lesson')) {
     const k = uid(), ns = O.lessons.filter(l => l.data.date === curDay).map(l => l.data.n);
