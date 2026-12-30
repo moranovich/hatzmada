@@ -205,7 +205,7 @@ function renderPortfolio(b, opts = {}) {
     h += `<div class="pf-day"><h3>יום ${d.name} · ${d.label}.2027</h3>`;
     for (const l of ls) {
       const r = l.data.refl || {};
-      h += `<div class="card lesson"><div class="lhead"><b>שיעור ${l.data.n}</b> ${esc(l.data.time || '')} · ${esc(l.data.cls)} · ${esc(l.data.teacher || '')}${(l.data.partners || []).length ? ' · עם ' + esc(l.data.partners.join(', ')) : ''}<span class="pill st-${l.data.status || 'none'}">${esc(statusLabel(l.data.status) || 'לא מולא')}</span></div>
+      h += `<div class="card lesson"><div class="lhead"><b>שיעור ${l.data.n}</b> ${esc([l.data.time, l.data.cls, l.data.teacher, (l.data.partners || []).length ? 'עם ' + l.data.partners.join(', ') : ''].filter(x => filled(x)).join(' · '))}<span class="pill st-${l.data.status || 'none'}">${esc(statusLabel(l.data.status) || 'לא מולא')}</span></div>
         ${filled(l.data.topic) ? `<div><b>נושא:</b> ${esc(l.data.topic)}</div>` : ''}
         ${l.data.status === 'changed' && filled(l.data.actual) ? `<div><b>מה התקיים בפועל:</b> ${esc(l.data.actual)}</div>` : ''}
         ${filled(l.data.reason) ? `<div><b>סיבה לשינוי:</b> ${esc(l.data.reason)}</div>` : ''}
@@ -248,7 +248,7 @@ function renderPortfolio(b, opts = {}) {
 
 function obsCard(d, observer) {
   const s = sheetOf(d.sheet);
-  let h = `<div class="card obs"><div class="lhead"><b>${esc(s.title)}</b> · ${observer ? 'צפה/תה: ' + esc(observer) + ' · ' : ''}${dayOf(d.date).name} ${dayOf(d.date).label} · ${esc(d.observed || '')} · ${esc(d.cls || '')} · ${esc(d.topic || '')}</div>`;
+  let h = `<div class="card obs"><div class="lhead"><b>${esc(s.title)}</b> · ${esc([observer ? 'צפה/תה: ' + observer : '', dayOf(d.date).name + ' ' + dayOf(d.date).label, observer ? '' : d.observed, d.cls, d.topic].filter(x => filled(x)).join(' · '))}</div>`;
   if (s.statements) h += `<table class="stmt"><thead><tr><th>ההיגד</th><th>דעתי</th><th>דוגמה</th></tr></thead><tbody>${s.statements.map((t, i) => { const v = (d.st || [])[i] || {}; return `<tr><td>${esc(t)}</td><td>${nl(v.op)}</td><td>${nl(v.ex)}</td></tr>`; }).join('')}</tbody></table>`;
   if (s.open) h += s.open.map(([k, q]) => filled((d.open || {})[k]) ? `<div class="qa"><div class="q">${esc(q)}</div><div class="a">${nl(d.open[k])}</div></div>` : '').join('');
   if (s.quotes) h += `<table class="stmt"><thead><tr><th>המשוב</th><th>סיווג</th><th>ההתנהגות בעקבותיו</th></tr></thead><tbody>${(d.quotes || []).filter(q => q && filled(q.text)).map(q => `<tr><td>${esc(q.text)}</td><td>${QUOTE_DIMS.map(([k]) => esc(q[k] || '')).filter(Boolean).join(' · ')}</td><td>${esc(q.after || '')}</td></tr>`).join('')}</tbody></table>`;
