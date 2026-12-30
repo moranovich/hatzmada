@@ -160,7 +160,7 @@ function renderPortfolio(b, opts = {}) {
   const st = b.student, o = organize(b);
   const qs = (b.summary_qs && b.summary_qs.length) ? b.summary_qs : DEFAULT_SUMMARY_QS;
   const commentBox = (key) => opts.commentable
-    ? `<div class="mcomment no-print-empty"><label>הערה של מורן</label><textarea data-ckey="${esc(key)}" rows="2">${esc(o.comments[key] || '')}</textarea></div>`
+    ? `<div class="mcomment no-print-empty"><label>הערה של מורן</label><textarea data-ckey="${esc(key)}" rows="2" placeholder=" ">${esc(o.comments[key] || '')}</textarea></div>`
     : (o.comments[key] ? `<div class="mcomment"><b>הערה של מורן:</b> ${nl(o.comments[key])}</div>` : '');
   const taught = o.lessons.filter(isTaught).length;
   const activeDays = DAYS.filter(d => o.lessons.some(l => l.data.date === d.date) || o.days[d.date]);
