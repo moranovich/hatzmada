@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>מעקב הצמדה · מורן</title>
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 <style>
 .wrap{max-width:1180px}
 .grid{border-collapse:collapse;width:100%;background:#fff;font-size:.92rem}
@@ -35,7 +35,7 @@
 </main>
 <div class="saved" id="saved"></div>
 <div id="modal"></div>
-<script src="shared.js?v=2"></script>
+<script src="shared.js?v=3"></script>
 <script>
 let PIN = sessionStorage.getItem('hz_pin') || '', D, tab = 'track';
 const $ = s => document.querySelector(s);
@@ -70,7 +70,7 @@ function viewTrack() {
   const sub = act.filter(s => s.submitted_at).length;
   let h = `<div class="notice">לכל יום: <span class="c ok">✓</span> רפלקציה על כל השיעורים + סיכום יום · <span class="c part">2/3</span> מילוי חלקי (שיעורים עם רפלקציה מתוך שיעורי היום) · <span class="c none">0/2</span> עוד לא מולא. לחיצה על שם פותחת את התיק המלא. <b>${sub}/${act.length}</b> תיקים הוגשו.
     <button class="btn small alt" onclick="load()" style="margin-inline-start:8px">רענון</button></div>
-  <div class="tblwrap"><table class="grid"><thead><tr><th>סטודנט/ית</th>${DAYS.map(d => `<th>${d.short} ${d.label}</th>`).join('')}<th>שעות הוראה</th><th>שעות בבי"ס</th><th>צפיות</th><th>יחידות</th><th>סיכום</th><th>הגשה</th><th>עדכון אחרון</th></tr></thead><tbody>`;
+  <div class="tblwrap"><table class="grid"><thead><tr><th>סטודנט/ית</th>${DAYS.map(d => `<th>${d.short} ${d.label}</th>`).join('')}<th>שעות הוראה</th><th>שעות בבי"ס</th><th>צפיות</th><th>יחידה</th><th>סיכום</th><th>הגשה</th><th>עדכון אחרון</th></tr></thead><tbody>`;
   let school = '';
   for (const s of act) {
     if (s.school !== school) { school = s.school; h += `<tr class="school"><td colspan="${DAYS.length + 8}">${esc(school)}</td></tr>`; }
@@ -82,7 +82,7 @@ function viewTrack() {
       const cls = r === ls.length && dd ? 'ok' : (r || (day && dayHasContent(day))) ? 'part' : 'none';
       return `<td><span class="c ${cls}" title="${r}/${ls.length} שיעורים · סיכום יום ${dd ? 'מולא' : 'חסר'}">${cls === 'ok' ? '✓' : r + '/' + ls.length}${dd ? ' ◆' : ''}</span></td>`;
     }).join('') +
-      `<td>${t.taught}/14</td><td>${t.hours}</td><td>${o.obs.length}${t.peerObs ? ` <span class="muted" title="צפו בו/בה">(${t.peerObs})</span>` : ''}</td><td>${o.units.length}</td><td>${filled((o.summary.answers || []).find(x => filled(x))) ? '✓' : '-'}</td>
+      `<td>${t.taught}/14</td><td>${t.hours}</td><td>${o.obs.length}${t.peerObs ? ` <span class="muted" title="צפו בו/בה">(${t.peerObs})</span>` : ''}</td><td>${o.units.some(u => filled(u.name)) ? '✓' : '-'}</td><td>${filled((o.summary.answers || []).find(x => filled(x))) ? '✓' : '-'}</td>
       <td>${s.submitted_at ? `<span class="sub-ok">✓ ${fmtTime(s.submitted_at)}</span>` : '-'}</td><td class="muted">${t.last ? fmtTime(t.last) : '-'}</td></tr>`;
   }
   return h + `</tbody></table></div><p class="hint">◆ = סיכום יום מולא. המספר בסוגריים בעמודת הצפיות = כמה עמיתים צפו בשיעורים של הסטודנט/ית.</p>`;
