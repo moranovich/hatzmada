@@ -81,3 +81,12 @@ input:focus,select:focus,textarea:focus{outline:2px solid #9fd4ce;border-color:v
   textarea{border:0;padding:0}
   .mcomment:has(textarea:placeholder-shown){display:none}
 }
+
+.qroll{display:flex;gap:8px;align-items:center}
+.qroll select{flex:1;min-width:0}
+.qroll .btn{white-space:nowrap}
+.rolling .dice{display:inline-block;animation:diceSpin .25s linear infinite}
+@keyframes diceSpin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+.rollmsg{margin-top:6px;color:var(--brand);font-weight:600;animation:popIn .35s ease-out}
+@keyframes popIn{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
+@media (max-width:520px){.qroll{flex-direction:column;align-items:stretch}}
