@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="תיק הצמדה">
 <meta name="robots" content="noindex, nofollow">
 <title>תיק ההצמדה שלי · ווינגייט 2027</title>
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
 <div class="top"><div class="wrap">
@@ -27,7 +27,7 @@
 <main class="wrap" id="main"></main>
 <div class="saved" id="saved">נשמר ✓</div>
 
-<script src="shared.js?v=7"></script>
+<script src="shared.js?v=8"></script>
 <script>
 const TOKEN = new URLSearchParams(location.search).get('k') || localStorage.getItem('hz_k') || '';
 if (TOKEN) localStorage.setItem('hz_k', TOKEN);
@@ -303,7 +303,7 @@ function rubricCard() {
     ${RUBRIC.map(([l, t, pts, where, items, top]) => `<details class="rb"><summary><span>${l}. ${esc(t)}</span><span class="pts">${pts} נק'</span></summary>
       <div class="hint">איפה בתיק: ${esc(where)}</div>
       <ul>${items.map(i => `<li>${esc(i)}</li>`).join('')}</ul>
-      <div class="top">⭐ ${esc(top)}</div></details>`).join('')}
+      <div class="rbtop">⭐ ${esc(top)}</div></details>`).join('')}
     </details></div>`;
 }
 function viewSummary() {
