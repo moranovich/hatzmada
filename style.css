@@ -145,4 +145,4 @@ textarea{overflow-y:hidden}
 .rubric details.rb summary{display:flex;justify-content:space-between;gap:8px;margin:0;color:var(--ink)}
 .rubric .pts{color:var(--accent);white-space:nowrap}
 .rubric ul{margin:6px 0;padding-inline-start:20px}
-.rubric .top{background:var(--brand2);border-radius:8px;padding:6px 10px;font-size:.92rem}
+.rubric .top{color:var(--ink);background:var(--brand2);border-radius:8px;padding:6px 10px;font-size:.92rem}
