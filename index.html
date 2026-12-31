@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="תיק הצמדה">
 <meta name="robots" content="noindex, nofollow">
 <title>תיק ההצמדה שלי · ווינגייט 2027</title>
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 <div class="top"><div class="wrap">
@@ -27,7 +27,7 @@
 <main class="wrap" id="main"></main>
 <div class="saved" id="saved">נשמר ✓</div>
 
-<script src="shared.js?v=5"></script>
+<script src="shared.js?v=6"></script>
 <script>
 const TOKEN = new URLSearchParams(location.search).get('k') || localStorage.getItem('hz_k') || '';
 if (TOKEN) localStorage.setItem('hz_k', TOKEN);
@@ -268,11 +268,49 @@ function viewUnits() {
   return h;
 }
 
+
+// ---------- המחוון לתיק (מוצג לסטודנטים) ----------
+const DEADLINE = '2027-01-19';
+const RUBRIC = [
+  ['א', 'יחידת ההוראה ומערכי השיעור', 20, 'לשונית "יחידת הוראה" + מערך לכל שיעור',
+    ['פרטי היחידה במלואם: נושא, כיתה, מטרה, דף תכנון', 'מערך שיעור לכל שיעור ביחידה (4 לפחות): מטרות, תוצרים, חלקי השיעור, שאלות מנחות, ארגון הלמידה', 'הדרגתיות ורצף משיעור לשיעור', 'רפלקציה על היחידה ומערך חלופי'],
+    'היחידה מפורטת במלואה ומשויכים אליה 4 שיעורים או יותר, לכל שיעור מערך מלא, ההתקדמות בנויה בהדרגה, והרפלקציה מראה איך היחידה התפתחה ומה הלומדים השיגו.'],
+  ['ב', 'רפלקציה על השיעורים', 15, 'לשונית "היום שלי", בכרטיס של כל שיעור',
+    ['רפלקציה על כל שיעור שלימדתי', 'ניתוח של מה קרה ולמה, מעבר לתיאור', 'דוגמאות קונקרטיות מהשיעור', 'מה אשמור ומה אשנה בפעם הבאה'],
+    'כל השיעורים קיבלו רפלקציה, עם ניתוח ודוגמאות מדויקות והחלטה מעשית לשיעור הבא.'],
+  ['ג', 'סיכומי יום ורפלקציה יומית', 15, 'לשונית "היום שלי", "סיכום היום"',
+    ['סיכום לכל יום בבית הספר', 'תשובות מעמיקות על שתי השאלות', 'מעורבות בחיי בית הספר מעבר להוראה', 'הנקודה ליום הבא מיושמת למחרת'],
+    'סיכום מלא לכל יום, תשובות עמוקות שמחוברות לאירועי היום, מעורבות רחבה בבית הספר וחיבור בין הימים.'],
+  ['ד', 'צפיות ומשובים', 20, 'לשונית "צפיות" + "מה למדתי מהצפיות"',
+    ['5 צפיות לפחות, במגוון דפי צפייה ומורים, כולל שיעור עיוני או שעת חינוך', 'דף הצפייה שנבחר מלא: דעה ודוגמה לכל היגד', 'משוב מדויק ומכבד לעמיתים ושיחת משוב', '"מה למדתי מהצפיות"'],
+    'מגוון צפיות עם דפים מלאים ודוגמאות חדות, משוב מכבד לעמיתים, ותובנה שמחברת את מה שראיתי להוראה שלי.'],
+  ['ה', 'תכנון מול ביצוע, היקף ההוראה וגמישות', 10, 'טבלת התכנון מול הביצוע + שעות ההוראה ושעות בית הספר',
+    ['סימון "מה קרה בפועל?" לכל שיעור', 'סיבה לכל שינוי, ומה עשיתי במקום', '14 שעות הוראה ו-25 שעות בבית הספר', 'שיעור שנוסף במהלך השבוע נרשם בתיק'],
+    'כל השיעורים מסומנים, כל שינוי מוסבר ומראה גמישות ותושייה, וההיקף מלא ומתועד.'],
+  ['ו', 'סיכום ההצמדה', 10, 'לשונית "סיכום והגשה"',
+    ['תשובה מלאה על כל השאלות', 'מבט על כל השבוע: תכנון, הוראה, צפייה ומשוב', 'תובנות על ההתפתחות שלי ויעדים להמשך'],
+    'תשובות מלאות ומבט בוגר שמחבר את כל חלקי השבוע, עם יעדים ברורים להמשך.'],
+  ['ז', 'הגשה בזמן', 10, 'כפתור "הגשת התיק למורן"',
+    ['עד 19.1.2027: 10 נק\'', 'באיחור של יום או יומיים: 6 נק\'', 'באיחור של עד שבוע (עד 26.1): 3 נק\'', 'אחרי 26.1: 0 נק\''],
+    'הגשה עד יום שלישי 19.1.2027. הגשה מאוחרת שמורן אישרה מראש נחשבת הגשה בזמן.'],
+];
+function rubricCard() {
+  const days = Math.ceil((new Date(DEADLINE + 'T23:59:59') - new Date()) / 864e5);
+  const when = B.student.submitted_at ? `התיק הוגש ב-${fmtTime(B.student.submitted_at)} ✓` : days > 1 ? `עוד ${days} ימים להגשה` : days === 1 ? 'מחר יום ההגשה' : days === 0 ? 'היום יום ההגשה' : 'מועד ההגשה עבר';
+  return `<div class="card rubric"><div class="dl"><b>📌 מועד ההגשה: יום שלישי, 19.1.2027</b><span class="pill ${B.student.submitted_at ? 'ok' : ''}">${when}</span></div>
+    <details><summary>איך התיק ייבדק? המחוון המלא (100 נק')</summary>
+    <div class="hint" style="margin:8px 0">כל תחום נבדק בארבע רמות: מצטיין, טוב, מתפתח וראשוני. ככה נראית רמת מצטיין:</div>
+    ${RUBRIC.map(([l, t, pts, where, items, top]) => `<details class="rb"><summary><span>${l}. ${esc(t)}</span><span class="pts">${pts} נק'</span></summary>
+      <div class="hint">איפה בתיק: ${esc(where)}</div>
+      <ul>${items.map(i => `<li>${esc(i)}</li>`).join('')}</ul>
+      <div class="top">⭐ ${esc(top)}</div></details>`).join('')}
+    </details></div>`;
+}
 function viewSummary() {
   const e = entry('summary', 'final'), d = e.data, E = 'summary|final';
   const qs = (B.summary_qs && B.summary_qs.length) ? B.summary_qs : DEFAULT_SUMMARY_QS;
   if (!d.answers) d.answers = [];
-  let h = `<div class="card"><h3>מה למדתי מהצפיות</h3><label>${esc(OBS_LEARN_Q)}</label><textarea data-e="${E}" data-f="obs_learn" rows="5">${esc(d.obs_learn || '')}</textarea></div>
+  let h = rubricCard() + `<div class="card"><h3>מה למדתי מהצפיות</h3><label>${esc(OBS_LEARN_Q)}</label><textarea data-e="${E}" data-f="obs_learn" rows="5">${esc(d.obs_learn || '')}</textarea></div>
     <div class="card"><h3>סיכום ההצמדה</h3><div class="hint">כותבים בסוף השבוע, מתוך התבוננות על כל מה שעבר.</div>
     ${qs.map((q, i) => `<label>${esc(q)}</label><textarea data-e="${E}" data-f="answers.${i}" rows="4">${esc(d.answers[i] || '')}</textarea>`).join('')}</div>`;
   // רשימת בדיקה
@@ -282,7 +320,7 @@ function viewSummary() {
   const items = [
     [missLessons.length === 0, missLessons.length ? `${missLessons.length} שיעורים עוד בלי רפלקציה (${missLessons.slice(0, 4).map(l => dayOf(l.data.date).short + ' ' + l.data.n).join(', ')}${missLessons.length > 4 ? '...' : ''})` : 'רפלקציה על כל השיעורים'],
     [missDays.length === 0, missDays.length ? `סיכום יום חסר ל: ${missDays.map(dd => dd.name).join(', ')}` : 'סיכום יומי לכל ימי ההוראה'],
-    [O.obs.length >= 3, `${O.obs.length} צפיות מתועדות`],
+    [O.obs.length >= 5, `${O.obs.length} צפיות מתועדות (מומלץ 5 לפחות)`],
     [O.units.some(u => filled(u.name)), 'פירוט יחידת ההוראה'],
     [filled(d.obs_learn), 'מה למדתי מהצפיות'],
     [qs.every((q, i) => filled(d.answers[i])), 'סיכום ההצמדה'],
