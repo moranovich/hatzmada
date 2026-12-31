@@ -137,3 +137,12 @@ textarea{overflow-y:hidden}
   .stmt td:empty{display:none}
 }
 @media print{.tabs{display:none!important}}
+
+.rubric{border-color:#f3c9b5;background:#fffaf6}
+.rubric .dl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.rubric summary{cursor:pointer;font-weight:700;color:var(--brand);margin-top:10px;list-style-position:inside}
+.rubric details.rb{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:8px 0;background:#fff}
+.rubric details.rb summary{display:flex;justify-content:space-between;gap:8px;margin:0;color:var(--ink)}
+.rubric .pts{color:var(--accent);white-space:nowrap}
+.rubric ul{margin:6px 0;padding-inline-start:20px}
+.rubric .top{background:var(--brand2);border-radius:8px;padding:6px 10px;font-size:.92rem}
