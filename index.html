@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="תיק הצמדה">
 <meta name="robots" content="noindex, nofollow">
 <title>תיק ההצמדה שלי · ווינגייט 2027</title>
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
 <div class="top"><div class="wrap">
@@ -27,7 +27,7 @@
 <main class="wrap" id="main"></main>
 <div class="saved" id="saved">נשמר ✓</div>
 
-<script src="shared.js?v=8"></script>
+<script src="shared.js?v=9"></script>
 <script>
 const TOKEN = new URLSearchParams(location.search).get('k') || localStorage.getItem('hz_k') || '';
 if (TOKEN) localStorage.setItem('hz_k', TOKEN);
@@ -139,7 +139,7 @@ function renderProgress() {
   const refl = O.lessons.filter(lessonReflected).length;
   const days = DAYS.filter(d => dayDone(O.days[d.date])).length;
   const hours = DAYS.reduce((s, d) => s + (+((O.days[d.date] || {}).data?.hours) || 0), 0);
-  $('#prog').innerHTML = `<span>${taught}/14 שעות הוראה</span><span>${refl}/${O.lessons.length} רפלקציות על שיעורים</span><span>${days}/5 סיכומי יום</span><span>${O.obs.length} צפיות</span><span>${hours}/25 שעות בבית הספר</span>`;
+  $('#prog').innerHTML = `<span>${taught}/12 שיעורים שלימדתי</span><span>${refl}/${O.lessons.length} רפלקציות על שיעורים</span><span>${days}/5 סיכומי יום</span><span>${O.obs.length} צפיות</span><span>${hours}/25 שעות בבית הספר</span>`;
 }
 
 function render() {
@@ -285,7 +285,7 @@ const RUBRIC = [
     ['5 צפיות לפחות, במגוון דפי צפייה ומורים, כולל שיעור עיוני או שעת חינוך', 'דף הצפייה שנבחר מלא: דעה ודוגמה לכל היגד', 'משוב מדויק ומכבד לעמיתים ושיחת משוב', '"מה למדתי מהצפיות"'],
     'מגוון צפיות עם דפים מלאים ודוגמאות חדות, משוב מכבד לעמיתים, ותובנה שמחברת את מה שראיתי להוראה שלי.'],
   ['ה', 'תכנון מול ביצוע, היקף ההוראה וגמישות', 10, 'טבלת התכנון מול הביצוע + שעות ההוראה ושעות בית הספר',
-    ['סימון "מה קרה בפועל?" לכל שיעור', 'סיבה לכל שינוי, ומה עשיתי במקום', '14 שעות הוראה ו-25 שעות בבית הספר', 'שיעור שנוסף במהלך השבוע נרשם בתיק'],
+    ['סימון "מה קרה בפועל?" לכל שיעור', 'סיבה לכל שינוי, ומה עשיתי במקום', '12 שיעורים לפחות ו-25 שעות בבית הספר', 'שיעור שנוסף במהלך השבוע נרשם בתיק'],
     'כל השיעורים מסומנים, כל שינוי מוסבר ומראה גמישות ותושייה, וההיקף מלא ומתועד.'],
   ['ו', 'סיכום ההצמדה', 10, 'לשונית "סיכום והגשה"',
     ['תשובה מלאה על כל השאלות', 'מבט על כל השבוע: תכנון, הוראה, צפייה ומשוב', 'תובנות על ההתפתחות שלי ויעדים להמשך'],
